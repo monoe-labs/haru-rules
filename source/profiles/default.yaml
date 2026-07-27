@@ -1,0 +1,10 @@
+name: default
+description: Default Haru Rules policy mapping
+
+policy-map:
+  private: 直连
+
+order:
+  - private
+
+final-policy: 漏网之鱼

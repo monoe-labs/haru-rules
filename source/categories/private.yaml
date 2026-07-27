@@ -1,0 +1,52 @@
+name: private
+description: Localhost and private network destinations
+policy: 直连
+
+rules:
+  - type: domain
+    value: localhost
+
+  - type: domain-suffix
+    value: local
+
+  - type: domain-suffix
+    value: lan
+
+  - type: domain-suffix
+    value: home.arpa
+
+  - type: ip-cidr
+    value: 10.0.0.0/8
+    no-resolve: true
+
+  - type: ip-cidr
+    value: 100.64.0.0/10
+    no-resolve: true
+
+  - type: ip-cidr
+    value: 127.0.0.0/8
+    no-resolve: true
+
+  - type: ip-cidr
+    value: 169.254.0.0/16
+    no-resolve: true
+
+  - type: ip-cidr
+    value: 172.16.0.0/12
+    no-resolve: true
+
+  - type: ip-cidr
+    value: 192.168.0.0/16
+    no-resolve: true
+
+  - type: ip-cidr6
+    value: ::1/128
+    no-resolve: true
+
+  - type: ip-cidr6
+    value: fc00::/7
+    no-resolve: true
+
+  - type: ip-cidr6
+    value: fe80::/10
+    no-resolve: true
