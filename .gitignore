@@ -1,0 +1,33 @@
+# Local private configuration
+local/*
+!local/README.md
+!local/example/
+!local/example/**
+
+# Generated private configurations
+build-local/
+private-dist/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Secrets and credentials
+*.secret.yaml
+*.private.yaml
+subscriptions.yaml
+proxies.yaml
+credentials.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
