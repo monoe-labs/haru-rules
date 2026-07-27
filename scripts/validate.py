@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+
+import ipaddress
+import re
+import sys
+from pathlib import Path
+
+import yaml
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CATEGORY_DIR = ROOT / "source" / "categories"
+PROFILE_DIR = ROOT / "source" / "profiles"
+
+CATEGORY_FIELDS = {"name", "description", "policy", "rules"}
+RULE_FIELDS = {
+    "type",
+    "value",
+    "no-resolve",
+    "comment",
+    "exclude-clients",
+}
+PROFILE_FIELDS = {
+    "name",
+    "description",
+    "policy-map",
+    "order",
+    "final-policy",
+}
+SUPPORTED_TYPES = {
+    "domain",
+    "domain-suffix",
+    "domain-keyword",
+    "ip-cidr",
+    "ip-cidr6",
+}
+SUPPORTED_CLIENTS = {"mihomo", "egern", "stash", "loon"}
+NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+DOMAIN_PATTERN = re.compile(
+    r"^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*"
+    r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+)
+
+
+def load_yaml(path, errors):
+    try:
+        with path.open("r", encoding="utf-8") as handle:
+            data = yaml.safe_load(handle)
+    except (OSError, UnicodeError, yaml.YAMLError) as exc:
+        errors.append(f"{path.relative_to(ROOT)}: cannot load YAML: {exc}")
+        return None
+
+    if not isinstance(data, dict):
+        errors.append(f"{path.relative_to(ROOT)}: top level must be a mapping")
+        return None
+
+    return data
+
+
+def check_fields(data, allowed, required, location, errors):
+    unknown = set(data) - allowed
+    missing = required - set(data)
+
+    if unknown:
+        errors.append(
+            f"{location}: unknown fields: {', '.join(sorted(unknown))}"
+        )
+    if missing:
+        errors.append(
+            f"{location}: missing fields: {', '.join(sorted(missing))}"
+        )
+
+
+def validate_domain(value, rule_type, location, errors):
+    if value != value.lower():
+        errors.append(f"{location}: domain value must be lowercase")
+    if "://" in value or "/" in value or any(char.isspace() for char in value):
+        errors.append(f"{location}: domain value must not be a URL or path")
+        return
+    if rule_type != "domain-keyword" and not DOMAIN_PATTERN.fullmatch(value):
+        errors.append(f"{location}: invalid domain value: {value}")
+
+
+def validate_cidr(value, rule_type, location, errors):
+    try:
+        network = ipaddress.ip_network(value, strict=True)
+    except ValueError as exc:
+        errors.append(f"{location}: invalid CIDR: {exc}")
+        return
+
+    expected_version = 4 if rule_type == "ip-cidr" else 6
+    if network.version != expected_version:
+        errors.append(
+            f"{location}: {rule_type} requires IPv{expected_version}"
+        )
+
+
+def validate_category(path, global_rules, errors):
+    relative = path.relative_to(ROOT)
+    data = load_yaml(path, errors)
+    if data is None:
+        return None
+
+    check_fields(
+        data,
+        CATEGORY_FIELDS,
+        CATEGORY_FIELDS,
+        str(relative),
+        errors,
+    )
+
+    name = data.get("name")
+    if not isinstance(name, str) or not NAME_PATTERN.fullmatch(name):
+        errors.append(f"{relative}: invalid category name")
+    elif path.stem != name:
+        errors.append(
+            f"{relative}: filename must match category name {name!r}"
+        )
+
+    if not isinstance(data.get("description"), str):
+        errors.append(f"{relative}: description must be a string")
+    if not isinstance(data.get("policy"), str):
+        errors.append(f"{relative}: policy must be a string")
+
+    rules = data.get("rules")
+    if not isinstance(rules, list) or not rules:
+        errors.append(f"{relative}: rules must be a non-empty list")
+        return name
+
+    local_rules = set()
+
+    for index, rule in enumerate(rules, start=1):
+        location = f"{relative}: rule {index}"
+
+        if not isinstance(rule, dict):
+            errors.append(f"{location}: rule must be a mapping")
+            continue
+
+        check_fields(
+            rule,
+            RULE_FIELDS,
+            {"type", "value"},
+            location,
+            errors,
+        )
+
+        rule_type = rule.get("type")
+        value = rule.get("value")
+
+        if rule_type not in SUPPORTED_TYPES:
+            errors.append(f"{location}: unsupported rule type {rule_type!r}")
+            continue
+        if not isinstance(value, str) or not value:
+            errors.append(f"{location}: value must be a non-empty string")
+            continue
+
+        no_resolve = rule.get("no-resolve")
+        if no_resolve is not None and not isinstance(no_resolve, bool):
+            errors.append(f"{location}: no-resolve must be a boolean")
+        if no_resolve is not None and rule_type not in {"ip-cidr", "ip-cidr6"}:
+            errors.append(
+                f"{location}: no-resolve is valid only for CIDR rules"
+            )
+
+        comment = rule.get("comment")
+        if comment is not None and not isinstance(comment, str):
+            errors.append(f"{location}: comment must be a string")
+
+        clients = rule.get("exclude-clients")
+        if clients is not None:
+            if not isinstance(clients, list) or not all(
+                isinstance(client, str) for client in clients
+            ):
+                errors.append(
+                    f"{location}: exclude-clients must be a list of strings"
+                )
+            else:
+                unknown_clients = set(clients) - SUPPORTED_CLIENTS
+                if unknown_clients:
+                    errors.append(
+                        f"{location}: unknown clients: "
+                        f"{', '.join(sorted(unknown_clients))}"
+                    )
+                if len(clients) != len(set(clients)):
+                    errors.append(
+                        f"{location}: exclude-clients contains duplicates"
+                    )
+
+        if rule_type.startswith("domain"):
+            validate_domain(value, rule_type, location, errors)
+        else:
+            validate_cidr(value, rule_type, location, errors)
+
+        key = (rule_type, value)
+        if key in local_rules:
+            errors.append(f"{location}: duplicate rule in category")
+        local_rules.add(key)
+
+        previous = global_rules.get(key)
+        if previous is not None and previous != name:
+            errors.append(
+                f"{location}: rule also exists in category {previous!r}"
+            )
+        else:
+            global_rules[key] = name
+
+    return name
+
+
+def validate_profile(path, category_names, errors):
+    relative = path.relative_to(ROOT)
+    data = load_yaml(path, errors)
+    if data is None:
+        return
+
+    check_fields(
+        data,
+        PROFILE_FIELDS,
+        PROFILE_FIELDS,
+        str(relative),
+        errors,
+    )
+
+    name = data.get("name")
+    if not isinstance(name, str) or not NAME_PATTERN.fullmatch(name):
+        errors.append(f"{relative}: invalid profile name")
+    elif path.stem != name:
+        errors.append(
+            f"{relative}: filename must match profile name {name!r}"
+        )
+
+    if not isinstance(data.get("description"), str):
+        errors.append(f"{relative}: description must be a string")
+    if not isinstance(data.get("final-policy"), str):
+        errors.append(f"{relative}: final-policy must be a string")
+
+    policy_map = data.get("policy-map")
+    order = data.get("order")
+
+    if not isinstance(policy_map, dict) or not policy_map:
+        errors.append(f"{relative}: policy-map must be a non-empty mapping")
+        return
+    if not all(
+        isinstance(category, str) and isinstance(policy, str)
+        for category, policy in policy_map.items()
+    ):
+        errors.append(
+            f"{relative}: policy-map keys and values must be strings"
+        )
+        return
+    if not isinstance(order, list) or not all(
+        isinstance(category, str) for category in order
+    ):
+        errors.append(f"{relative}: order must be a list of strings")
+        return
+    if len(order) != len(set(order)):
+        errors.append(f"{relative}: order contains duplicate categories")
+
+    mapped = set(policy_map)
+    ordered = set(order)
+
+    if mapped != ordered:
+        errors.append(
+            f"{relative}: policy-map and order must contain the same categories"
+        )
+
+    unknown = mapped - category_names
+    if unknown:
+        errors.append(
+            f"{relative}: unknown categories: {', '.join(sorted(unknown))}"
+        )
+
+    missing = category_names - mapped
+    if missing:
+        errors.append(
+            f"{relative}: unmapped categories: {', '.join(sorted(missing))}"
+        )
+
+
+def main():
+    errors = []
+    global_rules = {}
+    category_names = set()
+
+    category_paths = sorted(CATEGORY_DIR.glob("*.yaml"))
+    profile_paths = sorted(PROFILE_DIR.glob("*.yaml"))
+
+    if not category_paths:
+        errors.append("source/categories: no category files found")
+    if not profile_paths:
+        errors.append("source/profiles: no profile files found")
+
+    for path in category_paths:
+        name = validate_category(path, global_rules, errors)
+        if isinstance(name, str):
+            if name in category_names:
+                errors.append(f"{path.relative_to(ROOT)}: duplicate category name")
+            category_names.add(name)
+
+    for path in profile_paths:
+        validate_profile(path, category_names, errors)
+
+    if errors:
+        for error in errors:
+            print(f"ERROR: {error}", file=sys.stderr)
+        print(f"Validation failed with {len(errors)} error(s).", file=sys.stderr)
+        return 1
+
+    print(
+        f"Validated {len(category_paths)} categories, "
+        f"{len(global_rules)} rules, and {len(profile_paths)} profiles."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
