@@ -1,0 +1,19 @@
+name: anime
+group: media
+description: Mainstream Japanese and international anime services
+policy: "🎬 流媒体"
+rules:
+  - type: domain-suffix
+    value: animestore.docomo.ne.jp
+  - type: domain-suffix
+    value: animehodai.jp
+  - type: domain-suffix
+    value: b-ch.com
+  - type: domain-suffix
+    value: nicovideo.jp
+  - type: domain-suffix
+    value: nimg.jp
+  - type: domain-suffix
+    value: animefesta.iowl.jp
+  - type: domain-suffix
+    value: crunchyroll.com

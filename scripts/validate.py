@@ -11,8 +11,23 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 RULE_DIR = ROOT / "source" / "rules"
 PROFILE_DIR = ROOT / "source" / "profiles"
+UPSTREAM_DIR = ROOT / "source" / "upstreams"
 
-CATEGORY_FIELDS = {"name", "group", "description", "policy", "rules"}
+CATEGORY_FIELDS = {
+    "name",
+    "group",
+    "description",
+    "policy",
+    "allow-empty",
+    "rules",
+}
+CATEGORY_REQUIRED_FIELDS = {
+    "name",
+    "group",
+    "description",
+    "policy",
+    "rules",
+}
 RULE_FIELDS = {
     "type",
     "value",
@@ -27,6 +42,9 @@ PROFILE_FIELDS = {
     "order",
     "final-policy",
 }
+UPSTREAM_FIELDS = {"name", "description", "providers"}
+PROVIDER_FIELDS = {"name", "group", "clients", "behavior", "url"}
+SUPPORTED_BEHAVIORS = {"domain", "ipcidr", "classical"}
 SUPPORTED_TYPES = {
     "domain",
     "domain-suffix",
@@ -110,7 +128,7 @@ def validate_category(path, global_rules, errors):
     check_fields(
         data,
         CATEGORY_FIELDS,
-        CATEGORY_FIELDS,
+        CATEGORY_REQUIRED_FIELDS,
         str(relative),
         errors,
     )
@@ -132,9 +150,18 @@ def validate_category(path, global_rules, errors):
     if not isinstance(data.get("policy"), str):
         errors.append(f"{relative}: policy must be a string")
 
+    allow_empty = data.get("allow-empty", False)
+    if not isinstance(allow_empty, bool):
+        errors.append(f"{relative}: allow-empty must be a boolean")
+
     rules = data.get("rules")
-    if not isinstance(rules, list) or not rules:
-        errors.append(f"{relative}: rules must be a non-empty list")
+    if not isinstance(rules, list):
+        errors.append(f"{relative}: rules must be a list")
+        return name
+    if not rules and not allow_empty:
+        errors.append(
+            f"{relative}: rules must be non-empty unless allow-empty is true"
+        )
         return name
 
     local_rules = set()
@@ -287,6 +314,62 @@ def validate_profile(path, group_names, errors):
         )
 
 
+def validate_upstreams(path, group_names, errors):
+    relative = path.relative_to(ROOT)
+    data = load_yaml(path, errors)
+    if data is None:
+        return 0
+    check_fields(
+        data,
+        UPSTREAM_FIELDS,
+        UPSTREAM_FIELDS,
+        str(relative),
+        errors,
+    )
+    if not isinstance(data.get("name"), str) or path.stem != data.get("name"):
+        errors.append(f"{relative}: filename must match upstream name")
+    if not isinstance(data.get("description"), str):
+        errors.append(f"{relative}: description must be a string")
+
+    providers = data.get("providers")
+    if not isinstance(providers, list) or not providers:
+        errors.append(f"{relative}: providers must be a non-empty list")
+        return 0
+
+    names = set()
+    for index, provider in enumerate(providers, start=1):
+        location = f"{relative}: provider {index}"
+        if not isinstance(provider, dict):
+            errors.append(f"{location}: provider must be a mapping")
+            continue
+        check_fields(
+            provider,
+            PROVIDER_FIELDS,
+            PROVIDER_FIELDS,
+            location,
+            errors,
+        )
+        name = provider.get("name")
+        if not isinstance(name, str) or not NAME_PATTERN.fullmatch(name):
+            errors.append(f"{location}: invalid provider name")
+        elif name in names:
+            errors.append(f"{location}: duplicate provider name")
+        names.add(name)
+        if provider.get("group") not in group_names:
+            errors.append(f"{location}: unknown group")
+        clients = provider.get("clients")
+        if not isinstance(clients, list) or not clients:
+            errors.append(f"{location}: clients must be a non-empty list")
+        elif set(clients) - SUPPORTED_CLIENTS:
+            errors.append(f"{location}: unknown clients")
+        if provider.get("behavior") not in SUPPORTED_BEHAVIORS:
+            errors.append(f"{location}: unsupported behavior")
+        url = provider.get("url")
+        if not isinstance(url, str) or not url.startswith("https://"):
+            errors.append(f"{location}: url must use HTTPS")
+    return len(providers)
+
+
 def main():
     errors = []
     global_rules = {}
@@ -295,6 +378,7 @@ def main():
 
     category_paths = sorted(RULE_DIR.rglob("*.yaml"))
     profile_paths = sorted(PROFILE_DIR.glob("*.yaml"))
+    upstream_paths = sorted(UPSTREAM_DIR.glob("*.yaml"))
 
     if not category_paths:
         errors.append("source/rules: no rule source files found")
@@ -313,6 +397,10 @@ def main():
 
     for path in profile_paths:
         validate_profile(path, group_names, errors)
+    provider_count = sum(
+        validate_upstreams(path, group_names, errors)
+        for path in upstream_paths
+    )
 
     if errors:
         for error in errors:
@@ -323,7 +411,8 @@ def main():
     print(
         f"Validated {len(category_paths)} rule sources, "
         f"{len(group_names)} groups, {len(global_rules)} rules, "
-        f"and {len(profile_paths)} profiles."
+        f"{provider_count} upstream providers, and "
+        f"{len(profile_paths)} profiles."
     )
     return 0
 

@@ -1,0 +1,6 @@
+name: custom-proxy
+group: custom-proxy
+description: Tested corrections that must use the general foreign route
+policy: "🌐 国外服务"
+allow-empty: true
+rules: []

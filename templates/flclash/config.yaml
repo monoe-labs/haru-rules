@@ -1,0 +1,11 @@
+mode: rule
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+
+# FlClash uses the same policy group names and OpenClash-compatible rule
+# payloads. Add private proxy providers locally, then merge:
+# dist/openclash/config/haru-rules.yaml
+#
+# Use templates/openclash/config.yaml as the policy-group reference while
+# keeping mobile-specific DNS and TUN settings local.

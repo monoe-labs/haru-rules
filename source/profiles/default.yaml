@@ -4,13 +4,35 @@ description: Default Haru Rules policy mapping
 policy-map:
   private: DIRECT
   connectivity: DIRECT
+  custom-direct: "🏠 国内服务"
+  custom-japan: "🔗 自建主力"
+  custom-proxy: "🌐 国外服务"
   ai: "🤖 AI 服务"
   google: "🔎 Google 服务"
+  media: "🎬 流媒体"
+  apple: "🍎 Apple 服务"
+  microsoft: "🪟 Microsoft 服务"
+  games: "🎮 游戏服务"
+  crypto: "🪙 加密交易"
+  ads: "🧱 广告拦截"
+  china-domain: "🏠 国内服务"
+  china-ip: "🏠 国内服务"
 
 order:
   - private
   - connectivity
+  - custom-direct
+  - custom-japan
+  - custom-proxy
   - ai
   - google
+  - media
+  - apple
+  - microsoft
+  - games
+  - crypto
+  - ads
+  - china-domain
+  - china-ip
 
 final-policy: "🐟 漏网之鱼"

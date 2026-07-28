@@ -1,0 +1,6 @@
+name: china-ip
+group: china-ip
+description: Local supplements for mainland China IP routing
+policy: "🏠 国内服务"
+allow-empty: true
+rules: []

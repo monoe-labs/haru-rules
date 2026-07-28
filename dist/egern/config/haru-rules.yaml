@@ -1,0 +1,47 @@
+rules:
+- rule_set:
+    match: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/egern/rules/private.yaml
+    policy: DIRECT
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/egern/rules/connectivity.yaml
+    policy: DIRECT
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/egern/rules/ai.yaml
+    policy: 🤖 AI 服务
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/egern/rules/google.yaml
+    policy: 🔎 Google 服务
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/egern/rules/media.yaml
+    policy: 🎬 流媒体
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/egern/rules/apple.yaml
+    policy: 🍎 Apple 服务
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/egern/rules/microsoft.yaml
+    policy: 🪟 Microsoft 服务
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/egern/rules/games.yaml
+    policy: 🎮 游戏服务
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/egern/rules/crypto.yaml
+    policy: 🪙 加密交易
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/egern/rules/ads.yaml
+    policy: 🧱 广告拦截
+    update_interval: 86400
+- rule_set:
+    match: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/ChinaMax/ChinaMax.list
+    policy: 🏠 国内服务
+    update_interval: 86400
+- default:
+    policy: 🐟 漏网之鱼

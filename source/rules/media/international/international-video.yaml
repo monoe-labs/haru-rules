@@ -1,0 +1,23 @@
+name: international-video
+group: media
+description: Mainstream international video streaming services
+policy: "🎬 流媒体"
+rules:
+  - type: domain-suffix
+    value: netflix.com
+  - type: domain-suffix
+    value: nflxvideo.net
+  - type: domain-suffix
+    value: primevideo.com
+  - type: domain-suffix
+    value: amazonvideo.com
+  - type: domain-suffix
+    value: disneyplus.com
+  - type: domain-suffix
+    value: bamgrid.com
+  - type: domain-suffix
+    value: paramountplus.com
+  - type: domain-suffix
+    value: max.com
+  - type: domain-suffix
+    value: dazn.com

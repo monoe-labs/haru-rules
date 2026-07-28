@@ -1,0 +1,19 @@
+name: crypto
+group: crypto
+description: Major cryptocurrency exchanges and market services
+policy: "🪙 加密交易"
+rules:
+  - type: domain-suffix
+    value: binance.com
+  - type: domain-suffix
+    value: coinbase.com
+  - type: domain-suffix
+    value: kraken.com
+  - type: domain-suffix
+    value: okx.com
+  - type: domain-suffix
+    value: bybit.com
+  - type: domain-suffix
+    value: bitflyer.com
+  - type: domain-suffix
+    value: coincheck.com
