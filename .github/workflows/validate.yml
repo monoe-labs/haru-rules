@@ -35,6 +35,9 @@ jobs:
       - name: Validate rule sources
         run: python scripts/validate.py
 
+      - name: Compile local renderer
+        run: python -m py_compile scripts/render_local.py
+
       - name: Build generated outputs
         run: python scripts/build.py
 

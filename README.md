@@ -18,6 +18,7 @@ client outputs.
 
 - [Architecture](docs/architecture.md)
 - [Rule source format](docs/rule-source-format.md)
+- [Local private configuration](docs/local-configuration.md)
 
 ## Development
 
