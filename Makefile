@@ -1,7 +1,10 @@
-.PHONY: build validate test check
+.PHONY: build render validate test check
 
 build:
 	python scripts/build.py
+
+render:
+	python scripts/render_local.py --client $(or $(CLIENT),all)
 
 validate:
 	python scripts/validate.py

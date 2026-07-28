@@ -1,5 +1,33 @@
 ipv6: false
 
-# Add subscriptions and policy groups in Egern locally, preserving the exact
-# emoji names documented in docs/architecture.md. Merge the generated rules
-# from dist/egern/config/haru-rules.yaml.
+policy_groups:
+  - select:
+      name: "🔗 自建主力"
+      policies: [DIRECT]
+      urls: ["${SELFHOSTED_SUBSCRIPTION_URL}"]
+      icon: link
+  - select:
+      name: "🇯🇵 日本备用"
+      policies: ["🔗 自建主力", DIRECT]
+      urls: ["${JAPAN_BACKUP_SUBSCRIPTION_URL}"]
+      icon: flag
+  - select:
+      name: "✈️ 备用机场"
+      policies: ["🇯🇵 日本备用", "🔗 自建主力", DIRECT]
+      urls: ["${AIRPORT_SUBSCRIPTION_URL}"]
+      icon: airplane
+  - select:
+      name: "🧭 手动选择"
+      policies: ["🔗 自建主力", "🇯🇵 日本备用", "✈️ 备用机场", DIRECT]
+      icon: compass
+  - select: {name: "🏠 国内服务", policies: [DIRECT, "🧭 手动选择"], icon: house}
+  - select: {name: "🌐 国外服务", policies: ["🔗 自建主力", "🇯🇵 日本备用", "✈️ 备用机场", "🧭 手动选择", DIRECT], icon: globe}
+  - select: {name: "🤖 AI 服务", policies: ["🔗 自建主力", "🇯🇵 日本备用", "✈️ 备用机场", "🧭 手动选择"], icon: cpu}
+  - select: {name: "🔎 Google 服务", policies: ["🔗 自建主力", "🇯🇵 日本备用", "✈️ 备用机场", "🧭 手动选择"], icon: magnifyingglass}
+  - select: {name: "🎬 流媒体", policies: ["🔗 自建主力", "🇯🇵 日本备用", "✈️ 备用机场", "🧭 手动选择"], icon: play.rectangle}
+  - select: {name: "🍎 Apple 服务", policies: [DIRECT, "🌐 国外服务", "🧭 手动选择"], icon: apple.logo}
+  - select: {name: "🪟 Microsoft 服务", policies: [DIRECT, "🌐 国外服务", "🧭 手动选择"], icon: window.ceiling}
+  - select: {name: "🎮 游戏服务", policies: ["🔗 自建主力", "✈️ 备用机场", "🧭 手动选择", DIRECT], icon: gamecontroller}
+  - select: {name: "🪙 加密交易", policies: ["✈️ 备用机场", "🔗 自建主力", "🧭 手动选择"], icon: bitcoinsign.circle}
+  - select: {name: "🧱 广告拦截", policies: [REJECT, DIRECT], icon: shield}
+  - select: {name: "🐟 漏网之鱼", policies: ["🌐 国外服务", "🧭 手动选择", DIRECT], icon: fish}
