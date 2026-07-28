@@ -9,10 +9,10 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CATEGORY_DIR = ROOT / "source" / "categories"
+RULE_DIR = ROOT / "source" / "rules"
 PROFILE_DIR = ROOT / "source" / "profiles"
 
-CATEGORY_FIELDS = {"name", "description", "policy", "rules"}
+CATEGORY_FIELDS = {"name", "group", "description", "policy", "rules"}
 RULE_FIELDS = {
     "type",
     "value",
@@ -34,7 +34,13 @@ SUPPORTED_TYPES = {
     "ip-cidr",
     "ip-cidr6",
 }
-SUPPORTED_CLIENTS = {"mihomo", "egern", "stash", "loon"}
+SUPPORTED_CLIENTS = {
+    "openclash",
+    "flclash",
+    "egern",
+    "stash",
+    "loon",
+}
 NAME_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 DOMAIN_PATTERN = re.compile(
     r"^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*"
@@ -110,12 +116,16 @@ def validate_category(path, global_rules, errors):
     )
 
     name = data.get("name")
+    group = data.get("group")
     if not isinstance(name, str) or not NAME_PATTERN.fullmatch(name):
         errors.append(f"{relative}: invalid category name")
     elif path.stem != name:
         errors.append(
             f"{relative}: filename must match category name {name!r}"
         )
+
+    if not isinstance(group, str) or not NAME_PATTERN.fullmatch(group):
+        errors.append(f"{relative}: invalid group name")
 
     if not isinstance(data.get("description"), str):
         errors.append(f"{relative}: description must be a string")
@@ -204,10 +214,10 @@ def validate_category(path, global_rules, errors):
         else:
             global_rules[key] = name
 
-    return name
+    return name, group
 
 
-def validate_profile(path, category_names, errors):
+def validate_profile(path, group_names, errors):
     relative = path.relative_to(ROOT)
     data = load_yaml(path, errors)
     if data is None:
@@ -264,13 +274,13 @@ def validate_profile(path, category_names, errors):
             f"{relative}: policy-map and order must contain the same categories"
         )
 
-    unknown = mapped - category_names
+    unknown = mapped - group_names
     if unknown:
         errors.append(
             f"{relative}: unknown categories: {', '.join(sorted(unknown))}"
         )
 
-    missing = category_names - mapped
+    missing = group_names - mapped
     if missing:
         errors.append(
             f"{relative}: unmapped categories: {', '.join(sorted(missing))}"
@@ -281,24 +291,28 @@ def main():
     errors = []
     global_rules = {}
     category_names = set()
+    group_names = set()
 
-    category_paths = sorted(CATEGORY_DIR.glob("*.yaml"))
+    category_paths = sorted(RULE_DIR.rglob("*.yaml"))
     profile_paths = sorted(PROFILE_DIR.glob("*.yaml"))
 
     if not category_paths:
-        errors.append("source/categories: no category files found")
+        errors.append("source/rules: no rule source files found")
     if not profile_paths:
         errors.append("source/profiles: no profile files found")
 
     for path in category_paths:
-        name = validate_category(path, global_rules, errors)
-        if isinstance(name, str):
+        result = validate_category(path, global_rules, errors)
+        if isinstance(result, tuple):
+            name, group = result
             if name in category_names:
                 errors.append(f"{path.relative_to(ROOT)}: duplicate category name")
             category_names.add(name)
+            if isinstance(group, str):
+                group_names.add(group)
 
     for path in profile_paths:
-        validate_profile(path, category_names, errors)
+        validate_profile(path, group_names, errors)
 
     if errors:
         for error in errors:
@@ -307,8 +321,9 @@ def main():
         return 1
 
     print(
-        f"Validated {len(category_paths)} categories, "
-        f"{len(global_rules)} rules, and {len(profile_paths)} profiles."
+        f"Validated {len(category_paths)} rule sources, "
+        f"{len(group_names)} groups, {len(global_rules)} rules, "
+        f"and {len(profile_paths)} profiles."
     )
     return 0
 

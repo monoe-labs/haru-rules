@@ -1,17 +1,56 @@
 # Rule Source Format
 
 Haru Rules uses a client-neutral YAML format as the single source of truth.
-Files under `source/` are maintained manually. Files under `dist/` are generated
-and must not be edited by hand.
+Files under `source/` are maintained manually. Files under `dist/` are
+generated and must not be edited by hand.
 
-## Category file
+## Rule source layout
 
-Each file in `source/categories/` represents one rule category.
+Rule source files live anywhere below `source/rules/`. Subdirectories organize
+maintenance concerns and service families; exporters discover YAML files
+recursively.
+
+```text
+source/rules/
+├── core/
+├── custom/
+├── ai/
+├── google/
+├── media/
+│   ├── japan-tv/
+│   ├── anime/
+│   ├── international/
+│   ├── sports/
+│   └── music/
+├── apple/
+├── microsoft/
+├── games/
+├── crypto/
+├── ads/
+└── china/
+```
+
+Each YAML file represents one independently maintained rule source. Multiple
+source files may share a `group`; exporters combine them into one logical
+ruleset.
+
+For example:
+
+- `google/youtube.yaml` belongs to the `google` group.
+- `google/gemini.yaml` belongs to the `google` group.
+- `media/japan-tv/abema.yaml` belongs to the `media` group.
+- `media/anime/d-anime-store.yaml` belongs to the `media` group.
+
+This keeps platform maintenance granular while keeping generated client
+configuration compact.
+
+## Rule source file
 
 ```yaml
 name: abema
+group: media
 description: Abema streaming and region detection services
-policy: 日本服务
+policy: "🎬 流媒体"
 
 rules:
   - type: domain
@@ -27,25 +66,25 @@ rules:
     value: 203.104.0.0/16
     no-resolve: true
     comment: Abema related network
-
-
 ```
 
 ## Top-level fields
 
 | Field | Required | Description |
 | --- | --- | --- |
-| `name` | Yes | Stable lowercase category identifier |
+| `name` | Yes | Stable lowercase source identifier |
+| `group` | Yes | Logical output group receiving this source |
 | `description` | Yes | Short human-readable description |
-| `policy` | Yes | Default policy group name |
+| `policy` | Yes | Documented default policy group |
 | `rules` | Yes | Ordered list of rule objects |
 
-The filename must match `name`. For example, `name: abema` must be stored in
-`source/categories/abema.yaml`.
+The filename must match `name`. For example, `name: abema` must be stored in a
+file named `abema.yaml`. Names must be unique across all of `source/rules/`,
+even when files are in different subdirectories.
 
-A profile may remap a category to another policy group. The category-level
-`policy` is the documented default and does not become part of generated rule
-payloads.
+The `group` field controls aggregation. A profile maps groups—not individual
+source files—to policy groups. The source-level `policy` documents the expected
+default and does not become part of generated rule payloads.
 
 ## Rule fields
 
@@ -54,12 +93,12 @@ payloads.
 | `type` | Yes | Client-neutral rule type |
 | `value` | Yes | Rule value |
 | `no-resolve` | No | Prevent DNS resolution where supported |
-| `comment` | No | Maintenance note; not required in generated output |
+| `comment` | No | Maintenance note omitted from generated payloads |
 | `exclude-clients` | No | Clients that must not receive this rule |
 
 ## Supported rule types
 
-The initial public rule format supports:
+The initial public format supports:
 
 - `domain`
 - `domain-suffix`
@@ -74,34 +113,103 @@ they may be used.
 
 Values in `exclude-clients` must use these identifiers:
 
-- `mihomo`
-- `egern`
+- `openclash`
+- `flclash`
 - `stash`
+- `egern`
 - `loon`
 
-OpenClash and FlClash use the `mihomo` exporter.
+OpenClash output uses Mihomo-compatible rule syntax. FlClash may reuse
+compatible OpenClash rule payloads, but it remains a distinct client identifier
+for exclusions and templates.
 
 ## Validation rules
 
 - YAML files must use UTF-8 encoding.
-- Category names must use lowercase letters, digits, and hyphens.
+- Rule source names and group names must use lowercase letters, digits, and
+  hyphens.
+- A filename must match its source `name`.
+- Source names must be globally unique.
 - Rule types must be from the supported list.
 - Domain values must be lowercase and must not include a URL scheme or path.
 - CIDR values must include a valid prefix length.
 - `no-resolve` is valid only for `ip-cidr` and `ip-cidr6`.
-- Duplicate rules within a category are rejected.
-- Exact rules assigned to conflicting categories must be reported.
-- Empty categories are rejected.
+- Exact duplicate rules are rejected, including duplicates in different source
+  files.
+- Empty rule sources are rejected.
 - Unknown fields are rejected to catch spelling mistakes.
+- Every discovered group must be mapped by every profile.
 
-## Ordering
+## Aggregation and ordering
 
-Rules are evaluated in their generated configuration order. Within a category,
-the source order is preserved unless an exporter requires normalization.
+Exporters combine all source files with the same `group` while preserving the
+profile's group order. Source order inside each file is preserved unless an
+exporter requires normalization.
 
-More specific categories must be placed before broad categories in a profile.
-The final fallback rule belongs in the generated client configuration, not in a
-remote rule payload.
+The default logical order is:
+
+1. `private`
+2. `connectivity`
+3. `custom-direct`
+4. `custom-japan`
+5. `custom-proxy`
+6. `ai`
+7. `google`
+8. `media`
+9. `apple`
+10. `microsoft`
+11. `games`
+12. `crypto`
+13. `ads`
+14. `china-domain`
+15. `china-ip`
+
+The final fallback belongs in generated client configuration, not in a remote
+rule payload. Business rules intentionally precede broad advertising rules to
+reduce false positives.
+
+## Profile format
+
+Files in `source/profiles/` map logical groups to policy groups and define their
+evaluation order.
+
+```yaml
+name: default
+description: Default Haru Rules policy mapping
+
+policy-map:
+  private: DIRECT
+  google: "🔎 Google 服务"
+  media: "🎬 流媒体"
+
+order:
+  - private
+  - google
+  - media
+
+final-policy: "🐟 漏网之鱼"
+```
+
+Profile requirements:
+
+- `name` must match the filename.
+- Every discovered `group` must appear exactly once in `policy-map`.
+- Every group in `policy-map` must appear exactly once in `order`.
+- More specific groups must appear before broader groups.
+- `final-policy` defines the generated client configuration fallback.
+- Profile mappings override source-level default `policy` values.
+- Policy group names and emoji must remain identical across all clients.
+
+## Service boundaries
+
+- YouTube, YouTube Music, Gemini, Google Play, and other Google products belong
+  to `google`.
+- Apple Music and Apple TV+ belong to `apple`.
+- Japanese and international video, anime, sports, radio, and non-Apple,
+  non-Google music services belong to `media`.
+- Google advertising and tracking endpoints may belong to `ads`.
+- Operating-system captive portal and connectivity checks belong to
+  `connectivity`.
 
 ## Privacy
 
@@ -116,33 +224,3 @@ Source files must never contain:
 
 Private values belong only in ignored local files and generated private
 configurations.
-
-
-
-## Profile format
-
-Files in `source/profiles/` map categories to policy groups and define their
-evaluation order.
-
-```yaml
-name: default
-description: Default Haru Rules policy mapping
-
-policy-map:
-  private: 直连
-
-order:
-  - private
-
-final-policy: 漏网之鱼
-```
-
-Profile requirements:
-
-- `name` must match the filename.
-- Every category in `policy-map` must have a matching category source file.
-- Every category in `order` must appear exactly once in `policy-map`.
-- Categories in `policy-map` must appear exactly once in `order`.
-- More specific categories must appear before broader categories.
-- `final-policy` defines the client configuration fallback policy.
-- Profile mappings override the category-level default `policy`.
