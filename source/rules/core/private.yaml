@@ -1,6 +1,7 @@
 name: private
+group: private
 description: Localhost and private network destinations
-policy: 直连
+policy: DIRECT
 
 rules:
   - type: domain

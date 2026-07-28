@@ -1,8 +1,13 @@
 # Haru Rules
 
-Cross-platform proxy routing rules for Mihomo, OpenClash, FlClash, Stash, Egern, and Loon.
+Cross-platform proxy routing rules for OpenClash, FlClash, Stash, Egern, and Loon.
 
 > This project is under active development. Rule sources, generators, and client templates will be added incrementally.
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Rule source format](docs/rule-source-format.md)
 
 ## Privacy
 

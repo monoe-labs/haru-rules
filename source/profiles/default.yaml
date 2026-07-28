@@ -2,9 +2,9 @@ name: default
 description: Default Haru Rules policy mapping
 
 policy-map:
-  private: 直连
+  private: DIRECT
 
 order:
   - private
 
-final-policy: 漏网之鱼
+final-policy: "🐟 漏网之鱼"
