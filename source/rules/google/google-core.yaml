@@ -1,0 +1,23 @@
+name: google-core
+group: google
+description: Locally maintained Google service boundary supplements
+policy: "🔎 Google 服务"
+
+rules:
+  - type: domain-suffix
+    value: google.com
+
+  - type: domain-suffix
+    value: google.cn
+
+  - type: domain-suffix
+    value: googleapis.com
+
+  - type: domain-suffix
+    value: googleapis.cn
+
+  - type: domain-suffix
+    value: gstatic.com
+
+  - type: domain-suffix
+    value: googleusercontent.com

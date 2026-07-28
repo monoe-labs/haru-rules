@@ -1,0 +1,35 @@
+name: youtube
+group: google
+description: YouTube websites, applications, media, and embedded players
+policy: "🔎 Google 服务"
+
+rules:
+  - type: domain-suffix
+    value: youtube.com
+
+  - type: domain-suffix
+    value: youtu.be
+
+  - type: domain-suffix
+    value: googlevideo.com
+
+  - type: domain-suffix
+    value: ytimg.com
+
+  - type: domain-suffix
+    value: youtube-nocookie.com
+
+  - type: domain-suffix
+    value: youtubeeducation.com
+
+  - type: domain-suffix
+    value: youtubekids.com
+
+  - type: domain-suffix
+    value: yt.be
+
+  - type: domain
+    value: youtube.googleapis.com
+
+  - type: domain
+    value: youtubei.googleapis.com

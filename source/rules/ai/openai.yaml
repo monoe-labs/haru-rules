@@ -1,0 +1,17 @@
+name: openai
+group: ai
+description: OpenAI and ChatGPT service supplements
+policy: "🤖 AI 服务"
+
+rules:
+  - type: domain-suffix
+    value: openai.com
+
+  - type: domain-suffix
+    value: chatgpt.com
+
+  - type: domain-suffix
+    value: oaistatic.com
+
+  - type: domain-suffix
+    value: oaiusercontent.com

@@ -1,0 +1,8 @@
+name: perplexity
+group: ai
+description: Perplexity service supplements
+policy: "🤖 AI 服务"
+
+rules:
+  - type: domain-suffix
+    value: perplexity.ai

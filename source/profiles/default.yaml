@@ -3,8 +3,14 @@ description: Default Haru Rules policy mapping
 
 policy-map:
   private: DIRECT
+  connectivity: DIRECT
+  ai: "🤖 AI 服务"
+  google: "🔎 Google 服务"
 
 order:
   - private
+  - connectivity
+  - ai
+  - google
 
 final-policy: "🐟 漏网之鱼"
