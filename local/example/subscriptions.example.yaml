@@ -1,0 +1,7 @@
+subscriptions:
+  selfhosted:
+    url: https://example.invalid/selfhosted
+  japan-backup:
+    url: https://example.invalid/japan-backup
+  airport:
+    url: https://example.invalid/airport

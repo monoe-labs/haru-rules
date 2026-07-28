@@ -1,0 +1,11 @@
+name: claude
+group: ai
+description: Anthropic and Claude service supplements
+policy: "🤖 AI 服务"
+
+rules:
+  - type: domain-suffix
+    value: anthropic.com
+
+  - type: domain-suffix
+    value: claude.ai

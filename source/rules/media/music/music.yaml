@@ -1,0 +1,23 @@
+name: music
+group: media
+description: Non-Apple and non-Google music, radio, and audio services
+policy: "🎬 流媒体"
+rules:
+  - type: domain-suffix
+    value: spotify.com
+  - type: domain-suffix
+    value: scdn.co
+  - type: domain-suffix
+    value: music.amazon.co.jp
+  - type: domain-suffix
+    value: awa.fm
+  - type: domain-suffix
+    value: music.line.me
+  - type: domain-suffix
+    value: music.rakuten.co.jp
+  - type: domain-suffix
+    value: kkbox.com
+  - type: domain-suffix
+    value: qobuz.com
+  - type: domain-suffix
+    value: radiko.jp

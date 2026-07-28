@@ -192,6 +192,18 @@ testing identifies a missing platform.
 - `custom-proxy` records ordinary forced-proxy corrections.
 - Exact duplicates and conflicting assignments are rejected by validation.
 
+### Default upstream catalog
+
+`source/upstreams/default.yaml` is the single reviewed catalog for remote
+coverage. OpenClash and Stash use MetaCubeX YAML providers for OpenAI, Google,
+YouTube, international media, Apple, Microsoft, games, advertising, and
+mainland China domain/IP coverage. Egern and Loon use the Surge-compatible
+ChinaMax list for broad mainland China coverage.
+
+Upstreams are referenced by URL and update independently. Their large payloads
+are not copied into this repository. Local Haru payloads are evaluated in the
+same logical group and provide explicit service boundaries and corrections.
+
 ## Client outputs
 
 | Output | Consumers |

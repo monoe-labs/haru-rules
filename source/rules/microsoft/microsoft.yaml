@@ -1,0 +1,23 @@
+name: microsoft
+group: microsoft
+description: Microsoft productivity, identity, and update services
+policy: "🪟 Microsoft 服务"
+rules:
+  - type: domain-suffix
+    value: microsoft.com
+  - type: domain-suffix
+    value: microsoftonline.com
+  - type: domain-suffix
+    value: live.com
+  - type: domain-suffix
+    value: office.com
+  - type: domain-suffix
+    value: office365.com
+  - type: domain-suffix
+    value: onedrive.com
+  - type: domain-suffix
+    value: windows.com
+  - type: domain-suffix
+    value: windowsupdate.com
+  - type: domain-suffix
+    value: xboxlive.com

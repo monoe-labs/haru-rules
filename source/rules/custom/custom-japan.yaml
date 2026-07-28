@@ -1,0 +1,6 @@
+name: custom-japan
+group: custom-japan
+description: Tested services that must use the primary Japan route
+policy: "🔗 自建主力"
+allow-empty: true
+rules: []

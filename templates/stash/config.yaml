@@ -1,0 +1,6 @@
+mode: rule
+log-level: warning
+
+# Add private proxy providers locally. Reuse the policy group names from
+# templates/openclash/config.yaml, then merge:
+# dist/stash/config/haru-rules.yaml

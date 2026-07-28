@@ -1,0 +1,6 @@
+name: china-domain
+group: china-domain
+description: Local supplements for mainland China domain routing
+policy: "🏠 国内服务"
+allow-empty: true
+rules: []

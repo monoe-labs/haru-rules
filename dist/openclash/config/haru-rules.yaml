@@ -1,0 +1,179 @@
+rule-providers:
+  private-domain:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/openclash/domain/private.yaml
+    url: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/openclash/domain/private.yaml
+    interval: 86400
+  private-ip:
+    type: http
+    behavior: ipcidr
+    format: yaml
+    path: ./ruleset/haru/openclash/ipcidr/private.yaml
+    url: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/openclash/ipcidr/private.yaml
+    interval: 86400
+  connectivity-domain:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/openclash/domain/connectivity.yaml
+    url: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/openclash/domain/connectivity.yaml
+    interval: 86400
+  meta-openai:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/upstream/meta-openai.yaml
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.yaml
+    interval: 86400
+  ai-domain:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/openclash/domain/ai.yaml
+    url: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/openclash/domain/ai.yaml
+    interval: 86400
+  meta-google:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/upstream/meta-google.yaml
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.yaml
+    interval: 86400
+  meta-youtube:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/upstream/meta-youtube.yaml
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.yaml
+    interval: 86400
+  google-domain:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/openclash/domain/google.yaml
+    url: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/openclash/domain/google.yaml
+    interval: 86400
+  meta-netflix:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/upstream/meta-netflix.yaml
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.yaml
+    interval: 86400
+  meta-spotify:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/upstream/meta-spotify.yaml
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.yaml
+    interval: 86400
+  media-domain:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/openclash/domain/media.yaml
+    url: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/openclash/domain/media.yaml
+    interval: 86400
+  meta-apple:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/upstream/meta-apple.yaml
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.yaml
+    interval: 86400
+  apple-domain:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/openclash/domain/apple.yaml
+    url: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/openclash/domain/apple.yaml
+    interval: 86400
+  meta-microsoft:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/upstream/meta-microsoft.yaml
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.yaml
+    interval: 86400
+  microsoft-domain:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/openclash/domain/microsoft.yaml
+    url: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/openclash/domain/microsoft.yaml
+    interval: 86400
+  meta-games:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/upstream/meta-games.yaml
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games.yaml
+    interval: 86400
+  games-domain:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/openclash/domain/games.yaml
+    url: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/openclash/domain/games.yaml
+    interval: 86400
+  crypto-domain:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/openclash/domain/crypto.yaml
+    url: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/openclash/domain/crypto.yaml
+    interval: 86400
+  meta-ads:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/upstream/meta-ads.yaml
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.yaml
+    interval: 86400
+  ads-domain:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/openclash/domain/ads.yaml
+    url: https://raw.githubusercontent.com/monoe-labs/haru-rules/main/dist/openclash/domain/ads.yaml
+    interval: 86400
+  meta-cn-domain:
+    type: http
+    behavior: domain
+    format: yaml
+    path: ./ruleset/haru/upstream/meta-cn-domain.yaml
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.yaml
+    interval: 86400
+  meta-cn-ip:
+    type: http
+    behavior: ipcidr
+    format: yaml
+    path: ./ruleset/haru/upstream/meta-cn-ip.yaml
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.yaml
+    interval: 86400
+rules:
+- RULE-SET,private-domain,DIRECT
+- RULE-SET,private-ip,DIRECT,no-resolve
+- RULE-SET,connectivity-domain,DIRECT
+- RULE-SET,meta-openai,🤖 AI 服务
+- RULE-SET,ai-domain,🤖 AI 服务
+- RULE-SET,meta-google,🔎 Google 服务
+- RULE-SET,meta-youtube,🔎 Google 服务
+- RULE-SET,google-domain,🔎 Google 服务
+- RULE-SET,meta-netflix,🎬 流媒体
+- RULE-SET,meta-spotify,🎬 流媒体
+- RULE-SET,media-domain,🎬 流媒体
+- RULE-SET,meta-apple,🍎 Apple 服务
+- RULE-SET,apple-domain,🍎 Apple 服务
+- RULE-SET,meta-microsoft,🪟 Microsoft 服务
+- RULE-SET,microsoft-domain,🪟 Microsoft 服务
+- RULE-SET,meta-games,🎮 游戏服务
+- RULE-SET,games-domain,🎮 游戏服务
+- RULE-SET,crypto-domain,🪙 加密交易
+- RULE-SET,meta-ads,🧱 广告拦截
+- RULE-SET,ads-domain,🧱 广告拦截
+- RULE-SET,meta-cn-domain,🏠 国内服务
+- RULE-SET,meta-cn-ip,🏠 国内服务,no-resolve
+- MATCH,🐟 漏网之鱼

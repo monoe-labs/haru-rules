@@ -1,0 +1,29 @@
+name: connectivity
+group: connectivity
+description: Operating system and browser connectivity checks
+policy: DIRECT
+
+rules:
+  - type: domain
+    value: captive.apple.com
+    comment: Apple captive portal detection
+
+  - type: domain
+    value: connectivitycheck.gstatic.com
+    comment: Android connectivity check
+
+  - type: domain
+    value: detectportal.firefox.com
+    comment: Firefox captive portal detection
+
+  - type: domain
+    value: dns.msftncsi.com
+    comment: Microsoft network connectivity status indicator
+
+  - type: domain
+    value: www.msftconnecttest.com
+    comment: Microsoft connection test
+
+  - type: domain
+    value: www.msftncsi.com
+    comment: Microsoft network connectivity status indicator

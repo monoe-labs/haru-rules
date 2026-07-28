@@ -1,0 +1,15 @@
+name: japan-sports
+group: media
+description: Mainstream Japanese sports and live streaming services
+policy: "🎬 流媒体"
+rules:
+  - type: domain-suffix
+    value: jsports.co.jp
+  - type: domain-suffix
+    value: pacificleague.com
+  - type: domain-suffix
+    value: giants.jp
+  - type: domain-suffix
+    value: basketball.mb.softbank.jp
+  - type: domain-suffix
+    value: soccer.unext.jp

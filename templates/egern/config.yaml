@@ -1,0 +1,5 @@
+ipv6: false
+
+# Add subscriptions and policy groups in Egern locally, preserving the exact
+# emoji names documented in docs/architecture.md. Merge the generated rules
+# from dist/egern/config/haru-rules.yaml.

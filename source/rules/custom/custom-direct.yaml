@@ -1,0 +1,6 @@
+name: custom-direct
+group: custom-direct
+description: Tested corrections that must use the domestic route
+policy: "🏠 国内服务"
+allow-empty: true
+rules: []

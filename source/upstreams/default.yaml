@@ -1,0 +1,75 @@
+name: default
+description: Curated upstream rule providers used by the default profile
+
+providers:
+  - name: meta-openai
+    group: ai
+    clients: [openclash, stash]
+    behavior: domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.yaml
+
+  - name: meta-google
+    group: google
+    clients: [openclash, stash]
+    behavior: domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.yaml
+
+  - name: meta-youtube
+    group: google
+    clients: [openclash, stash]
+    behavior: domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.yaml
+
+  - name: meta-netflix
+    group: media
+    clients: [openclash, stash]
+    behavior: domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.yaml
+
+  - name: meta-spotify
+    group: media
+    clients: [openclash, stash]
+    behavior: domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.yaml
+
+  - name: meta-apple
+    group: apple
+    clients: [openclash, stash]
+    behavior: domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.yaml
+
+  - name: meta-microsoft
+    group: microsoft
+    clients: [openclash, stash]
+    behavior: domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.yaml
+
+  - name: meta-games
+    group: games
+    clients: [openclash, stash]
+    behavior: domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games.yaml
+
+  - name: meta-ads
+    group: ads
+    clients: [openclash, stash]
+    behavior: domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.yaml
+
+  - name: meta-cn-domain
+    group: china-domain
+    clients: [openclash, stash]
+    behavior: domain
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.yaml
+
+  - name: meta-cn-ip
+    group: china-ip
+    clients: [openclash, stash]
+    behavior: ipcidr
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.yaml
+
+  - name: china-max
+    group: china-domain
+    clients: [egern, loon]
+    behavior: classical
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Surge/ChinaMax/ChinaMax.list

@@ -76,6 +76,7 @@ rules:
 | `group` | Yes | Logical output group receiving this source |
 | `description` | Yes | Short human-readable description |
 | `policy` | Yes | Documented default policy group |
+| `allow-empty` | No | Permit a documented placeholder with no local rules |
 | `rules` | Yes | Ordered list of rule objects |
 
 The filename must match `name`. For example, `name: abema` must be stored in a
@@ -136,7 +137,9 @@ for exclusions and templates.
 - `no-resolve` is valid only for `ip-cidr` and `ip-cidr6`.
 - Exact duplicate rules are rejected, including duplicates in different source
   files.
-- Empty rule sources are rejected.
+- Empty rule sources are rejected unless `allow-empty: true` is explicitly set.
+- `allow-empty` is reserved for documented custom or upstream-backed
+  placeholders.
 - Unknown fields are rejected to catch spelling mistakes.
 - Every discovered group must be mapped by every profile.
 
@@ -167,6 +170,17 @@ The default logical order is:
 The final fallback belongs in generated client configuration, not in a remote
 rule payload. Business rules intentionally precede broad advertising rules to
 reduce false positives.
+
+## Upstream catalog
+
+Remote rule providers are declared in `source/upstreams/<profile>.yaml`. Every
+provider has a stable lowercase name, a logical `group`, a list of supported
+`clients`, a provider `behavior`, and an HTTPS `url`.
+
+Supported behaviors are `domain`, `ipcidr`, and `classical`. The validator
+rejects unknown groups, clients, behaviors, duplicate provider names,
+non-HTTPS URLs, and misspelled fields. Generators place upstream and
+Haru-maintained rules at the same position in the profile order.
 
 ## Profile format
 

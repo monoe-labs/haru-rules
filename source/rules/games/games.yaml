@@ -1,0 +1,27 @@
+name: games
+group: games
+description: Major international game platforms and online services
+policy: "🎮 游戏服务"
+rules:
+  - type: domain-suffix
+    value: steampowered.com
+  - type: domain-suffix
+    value: steamcommunity.com
+  - type: domain-suffix
+    value: steamstatic.com
+  - type: domain-suffix
+    value: epicgames.com
+  - type: domain-suffix
+    value: ea.com
+  - type: domain-suffix
+    value: origin.com
+  - type: domain-suffix
+    value: battle.net
+  - type: domain-suffix
+    value: blizzard.com
+  - type: domain-suffix
+    value: playstation.com
+  - type: domain-suffix
+    value: nintendo.net
+  - type: domain-suffix
+    value: riotgames.com

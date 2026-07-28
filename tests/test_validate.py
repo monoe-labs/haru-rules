@@ -48,6 +48,35 @@ class ValidatorTests(unittest.TestCase):
         )
         self.assertTrue(errors)
 
+    def test_upstream_catalog_is_valid(self):
+        errors = []
+        path = validate.UPSTREAM_DIR / "default.yaml"
+        count = validate.validate_upstreams(
+            path,
+            {
+                "ai",
+                "google",
+                "media",
+                "apple",
+                "microsoft",
+                "games",
+                "ads",
+                "china-domain",
+                "china-ip",
+            },
+            errors,
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(count, 12)
+
+    def test_allow_empty_requires_boolean(self):
+        errors = []
+        global_rules = {}
+        path = validate.RULE_DIR / "custom" / "custom-direct.yaml"
+        result = validate.validate_category(path, global_rules, errors)
+        self.assertEqual(errors, [])
+        self.assertEqual(result, ("custom-direct", "custom-direct"))
+
 
 if __name__ == "__main__":
     unittest.main()

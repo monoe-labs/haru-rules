@@ -1,0 +1,21 @@
+name: apple
+group: apple
+description: Apple services including Apple Music and Apple TV Plus
+policy: "🍎 Apple 服务"
+rules:
+  - type: domain-suffix
+    value: apple.com
+  - type: domain-suffix
+    value: apple-cloudkit.com
+  - type: domain-suffix
+    value: apple-dns.net
+  - type: domain-suffix
+    value: apple-mapkit.com
+  - type: domain-suffix
+    value: apple.news
+  - type: domain-suffix
+    value: icloud.com
+  - type: domain-suffix
+    value: icloud-content.com
+  - type: domain-suffix
+    value: mzstatic.com

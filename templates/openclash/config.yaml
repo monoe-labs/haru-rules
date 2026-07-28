@@ -1,0 +1,75 @@
+mode: rule
+allow-lan: true
+bind-address: "*"
+unified-delay: true
+tcp-concurrent: true
+
+proxy-providers:
+  selfhosted:
+    type: http
+    url: "${SELFHOSTED_SUBSCRIPTION_URL}"
+    path: ./providers/selfhosted.yaml
+    interval: 86400
+  japan-backup:
+    type: http
+    url: "${JAPAN_BACKUP_SUBSCRIPTION_URL}"
+    path: ./providers/japan-backup.yaml
+    interval: 86400
+  airport:
+    type: http
+    url: "${AIRPORT_SUBSCRIPTION_URL}"
+    path: ./providers/airport.yaml
+    interval: 86400
+
+proxy-groups:
+  - name: "🔗 自建主力"
+    type: select
+    use: [selfhosted]
+    proxies: [DIRECT]
+  - name: "🇯🇵 日本备用"
+    type: select
+    use: [japan-backup]
+    proxies: ["🔗 自建主力", DIRECT]
+  - name: "✈️ 备用机场"
+    type: select
+    use: [airport]
+    proxies: ["🇯🇵 日本备用", "🔗 自建主力", DIRECT]
+  - name: "🧭 手动选择"
+    type: select
+    use: [selfhosted, japan-backup, airport]
+    proxies: [DIRECT]
+  - name: "🏠 国内服务"
+    type: select
+    proxies: [DIRECT, "🧭 手动选择"]
+  - name: "🌐 国外服务"
+    type: select
+    proxies: ["🔗 自建主力", "🇯🇵 日本备用", "✈️ 备用机场", "🧭 手动选择", DIRECT]
+  - name: "🤖 AI 服务"
+    type: select
+    proxies: ["🔗 自建主力", "🇯🇵 日本备用", "✈️ 备用机场", "🧭 手动选择"]
+  - name: "🔎 Google 服务"
+    type: select
+    proxies: ["🔗 自建主力", "🇯🇵 日本备用", "✈️ 备用机场", "🧭 手动选择"]
+  - name: "🎬 流媒体"
+    type: select
+    proxies: ["🔗 自建主力", "🇯🇵 日本备用", "✈️ 备用机场", "🧭 手动选择"]
+  - name: "🍎 Apple 服务"
+    type: select
+    proxies: [DIRECT, "🌐 国外服务", "🧭 手动选择"]
+  - name: "🪟 Microsoft 服务"
+    type: select
+    proxies: [DIRECT, "🌐 国外服务", "🧭 手动选择"]
+  - name: "🎮 游戏服务"
+    type: select
+    proxies: ["🔗 自建主力", "✈️ 备用机场", "🧭 手动选择", DIRECT]
+  - name: "🪙 加密交易"
+    type: select
+    proxies: ["✈️ 备用机场", "🔗 自建主力", "🧭 手动选择"]
+  - name: "🧱 广告拦截"
+    type: select
+    proxies: [REJECT, DIRECT]
+  - name: "🐟 漏网之鱼"
+    type: select
+    proxies: ["🌐 国外服务", "🧭 手动选择", DIRECT]
+
+# Merge dist/openclash/config/haru-rules.yaml into this local template.

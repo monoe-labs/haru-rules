@@ -1,0 +1,35 @@
+name: japan-tv
+group: media
+description: Mainstream Japanese television and video services
+policy: "🎬 流媒体"
+rules:
+  - type: domain-suffix
+    value: abema.tv
+  - type: domain-suffix
+    value: abema.io
+  - type: domain-suffix
+    value: tver.jp
+  - type: domain-suffix
+    value: unext.jp
+  - type: domain-suffix
+    value: hulu.jp
+  - type: domain-suffix
+    value: lemino.docomo.ne.jp
+  - type: domain-suffix
+    value: fod.fujitv.co.jp
+  - type: domain-suffix
+    value: telasa.jp
+  - type: domain-suffix
+    value: wowow.co.jp
+  - type: domain-suffix
+    value: nhk.jp
+  - type: domain-suffix
+    value: nhk-ondemand.jp
+  - type: domain-suffix
+    value: dmmtv.jp
+  - type: domain-suffix
+    value: rakuten.tv
+  - type: domain-suffix
+    value: spox.skyperfectv.co.jp
+  - type: domain-suffix
+    value: jcom.co.jp

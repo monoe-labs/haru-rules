@@ -1,0 +1,17 @@
+name: gemini
+group: google
+description: Gemini and Google generative AI service supplements
+policy: "🔎 Google 服务"
+
+rules:
+  - type: domain
+    value: gemini.google.com
+
+  - type: domain
+    value: bard.google.com
+
+  - type: domain
+    value: ai.google.dev
+
+  - type: domain
+    value: generativelanguage.googleapis.com

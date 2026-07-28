@@ -1,0 +1,17 @@
+name: ads
+group: ads
+description: High-confidence advertising and tracking supplements
+policy: "🧱 广告拦截"
+rules:
+  - type: domain-suffix
+    value: doubleclick.net
+  - type: domain-suffix
+    value: googlesyndication.com
+  - type: domain-suffix
+    value: googleadservices.com
+  - type: domain-suffix
+    value: app-measurement.com
+  - type: domain-suffix
+    value: adjust.com
+  - type: domain-suffix
+    value: appflyer.com
