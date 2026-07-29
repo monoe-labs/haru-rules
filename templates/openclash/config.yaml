@@ -12,9 +12,10 @@ proxy-providers:
     interval: 86400
   japan-backup:
     type: http
-    url: "${JAPAN_BACKUP_SUBSCRIPTION_URL}"
+    url: "${AIRPORT_SUBSCRIPTION_URL}"
     path: ./providers/japan-backup.yaml
     interval: 86400
+    filter: "${JAPAN_NODE_FILTER}"
   airport:
     type: http
     url: "${AIRPORT_SUBSCRIPTION_URL}"
@@ -36,7 +37,7 @@ proxy-groups:
     proxies: ["🇯🇵 日本备用", "🔗 自建主力", DIRECT]
   - name: "🧭 手动选择"
     type: select
-    use: [selfhosted, japan-backup, airport]
+    use: [selfhosted, airport]
     proxies: [DIRECT]
   - name: "🏠 国内服务"
     type: select

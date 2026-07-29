@@ -21,14 +21,16 @@ class RenderLocalTests(unittest.TestCase):
         self.secrets = self.directory / "subscriptions.yaml"
         self.urls = {
             "selfhosted": "https://subscriptions.test/selfhosted",
-            "japan-backup": "https://subscriptions.test/japan",
             "airport": "https://subscriptions.test/airport",
         }
         self.secrets.write_text(
             yaml.safe_dump(
-                {"subscriptions": {
-                    name: {"url": url} for name, url in self.urls.items()
-                }}
+                {
+                    "subscriptions": {
+                        name: {"url": url} for name, url in self.urls.items()
+                    },
+                    "filters": {"japan": "(?i)Japan|JP|日本"},
+                }
             ),
             encoding="utf-8",
         )
@@ -70,6 +72,17 @@ class RenderLocalTests(unittest.TestCase):
             RENDER.render_client(
                 "openclash", self.secrets, self.directory / "output", ROOT
             )
+
+    def test_japan_backup_is_derived_from_airport(self):
+        output = RENDER.render_client(
+            "openclash", self.secrets, self.directory / "output", ROOT
+        )
+        data = yaml.safe_load(output.read_text(encoding="utf-8"))
+        japan = data["proxy-providers"]["japan-backup"]
+        airport = data["proxy-providers"]["airport"]
+        self.assertEqual(japan["url"], airport["url"])
+        self.assertEqual(japan["filter"], "(?i)Japan|JP|日本")
+        self.assertNotIn("japan-backup", self.urls)
 
     def test_private_paths_are_ignored(self):
         content = (ROOT / ".gitignore").read_text(encoding="utf-8")

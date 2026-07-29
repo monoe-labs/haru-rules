@@ -1,7 +1,8 @@
 subscriptions:
   selfhosted:
     url: https://example.invalid/selfhosted
-  japan-backup:
-    url: https://example.invalid/japan-backup
   airport:
     url: https://example.invalid/airport
+
+filters:
+  japan: '(?i)🇯🇵|日本|东京|東京|大阪|JP|JPN|Japan|Tokyo|Osaka'
