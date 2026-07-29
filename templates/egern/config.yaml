@@ -9,7 +9,8 @@ policy_groups:
   - select:
       name: "🇯🇵 日本备用"
       policies: ["🔗 自建主力", DIRECT]
-      urls: ["${JAPAN_BACKUP_SUBSCRIPTION_URL}"]
+      urls: ["${AIRPORT_SUBSCRIPTION_URL}"]
+      filter: "${JAPAN_NODE_FILTER}"
       icon: flag
   - select:
       name: "✈️ 备用机场"

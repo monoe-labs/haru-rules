@@ -14,8 +14,10 @@ ROOT = Path(__file__).resolve().parents[1]
 CLIENTS = ("openclash", "flclash", "stash", "egern", "loon")
 TOKENS = {
     "${SELFHOSTED_SUBSCRIPTION_URL}": ("subscriptions", "selfhosted", "url"),
-    "${JAPAN_BACKUP_SUBSCRIPTION_URL}": ("subscriptions", "japan-backup", "url"),
     "${AIRPORT_SUBSCRIPTION_URL}": ("subscriptions", "airport", "url"),
+}
+FILTER_TOKENS = {
+    "${JAPAN_NODE_FILTER}": ("filters", "japan"),
 }
 
 
@@ -46,6 +48,20 @@ def secret_values(data):
         parsed = urlparse(current) if isinstance(current, str) else None
         if not parsed or parsed.scheme not in {"http", "https"} or not parsed.netloc:
             raise RenderError(f"{'.'.join(keys)} must be an http or https URL")
+        values[token] = current
+    for token, keys in FILTER_TOKENS.items():
+        current = data
+        try:
+            for key in keys:
+                current = current[key]
+        except (KeyError, TypeError) as error:
+            raise RenderError(f"missing setting: {'.'.join(keys)}") from error
+        if not isinstance(current, str) or not current.strip():
+            raise RenderError(f"{'.'.join(keys)} must be a non-empty regex")
+        try:
+            re.compile(current)
+        except re.error as error:
+            raise RenderError(f"{'.'.join(keys)} must be a valid regex") from error
         values[token] = current
     return values
 

@@ -10,8 +10,14 @@ files.
 cp local/example/subscriptions.example.yaml local/subscriptions.yaml
 ```
 
-Edit the `selfhosted`, `japan-backup`, and `airport` URLs. All three entries are
-required; entries may temporarily use the same subscription.
+Edit the two private URLs:
+
+- `selfhosted`: the primary self-hosted subscription
+- `airport`: the backup provider subscription
+
+`filters.japan` derives `🇯🇵 日本备用` from matching nodes in `airport`; it is
+not a third subscription. Adjust the regular expression only when the provider
+uses unusual Japan node names.
 
 ## Render configurations
 
